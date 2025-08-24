@@ -1,11 +1,30 @@
 from fastapi import FastAPI, Body
-from models.auto_sql import run_sqlcoder
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.wsgi import WSGIMiddleware  # 👈 import
+
+try:
+    from models.auto_sql import run_sqlcoder
+except Exception:
+    def run_sqlcoder(prompt: str, max_new_tokens: int = 200) -> str:
+        return f"-- MOCK OUTPUT --\n-- Prompt: {prompt}\nSELECT 1;"
+
 app = FastAPI()
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.get("/")
+async def root():
+    return {"status": "ok"}
+
 @app.post("/generate_sql")
-def generate_sql(prompt: str = Body(...), max_new_tokens: int = Body(200)):
-    """
-    API endpoint to generate or rewrite SQL queries.
-    """
-    result = run_sqlcoder(prompt, max_new_tokens)
-    return {"prompt": prompt, "sql": result}
+async def generate_sql(prompt: str = Body(...), max_new_tokens: int = Body(200)):
+    return {"sql": run_sqlcoder(prompt, max_new_tokens)}
+
+# Wrap FastAPI app for WSGI server
+application = WSGIMiddleware(app)
