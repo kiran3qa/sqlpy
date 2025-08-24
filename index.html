@@ -63,7 +63,7 @@
       }
 
       $.ajax({
-        url: "http://127.0.0.1:8000/generate_sql",  // Update with your backend API endpoint
+        url: "https://sqlpy.onrender.com/generate_sql",  // Update with your backend API endpoint
         type: "POST",
         contentType: "application/json",
         data: JSON.stringify({ prompt: prompt }),
@@ -80,3 +80,4 @@
   </script>
 </body>
 </html>
+
