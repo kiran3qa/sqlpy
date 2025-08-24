@@ -1,6 +1,8 @@
 from fastapi import FastAPI, Body
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.wsgi import WSGIMiddleware  # 👈 import
+from fastapi.responses import FileResponse
+import os
 
 try:
     from models.auto_sql import run_sqlcoder
@@ -19,8 +21,8 @@ app.add_middleware(
 )
 
 @app.get("/")
-async def root():
-    return {"status": "ok"}
+def read_index():
+    return FileResponse(os.path.join(os.path.dirname(__file__), "index.html"))
 
 @app.post("/generate_sql")
 async def generate_sql(prompt: str = Body(...), max_new_tokens: int = Body(200)):
@@ -28,3 +30,4 @@ async def generate_sql(prompt: str = Body(...), max_new_tokens: int = Body(200))
 
 # Wrap FastAPI app for WSGI server
 application = WSGIMiddleware(app)
+
