@@ -68,7 +68,7 @@
         contentType: "application/json",
         data: JSON.stringify({ prompt: prompt }),
         success: function(response) {
-          $("#api-response").text(response);   // insert SQL text
+          $("#api-response").text(response.sql);   // insert SQL text
           Prism.highlightAll();               // re-apply highlighting
           $("#response-box").fadeIn();
         },
@@ -80,4 +80,5 @@
   </script>
 </body>
 </html>
+
 
